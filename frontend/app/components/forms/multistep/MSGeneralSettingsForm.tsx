@@ -8,6 +8,7 @@ import {countryOptions} from "~/utils/country";
 import type {Next} from "@formity/react";
 import type {FormStatus} from "~/models/status";
 import {z} from "zod";
+import {FixedWidthList} from "~/components/forms/FixedWidthList";
 
 const selectStyles = {
     control: (base: any, state: any) => ({
@@ -244,6 +245,7 @@ export default function MSGeneralSettingsForm({ defaultValues, next, status }: P
                         <Select<Option, true>
                             inputId="interestedCountries"
                             name="interestedCountries"
+                            components={{MenuList: FixedWidthList}}
                             options={countryOptions}
                             isMulti
                             isClearable
@@ -310,6 +312,7 @@ export default function MSGeneralSettingsForm({ defaultValues, next, status }: P
                         <Select<Option, true>
                             inputId="departureAirports"
                             name="departureAirports"
+                            components={{MenuList: FixedWidthList}}
                             options={airportOptions}
                             isMulti
                             isClearable
