@@ -9,6 +9,7 @@ import {toast} from "react-toastify";
 import "react-toastify/dist/ReactToastify.css"
 import {airportOptions, getAirlineCodesAsOptions} from "~/utils/airport";
 import {countryOptions} from "~/utils/country";
+import {FixedWidthList} from "~/components/forms/FixedWidthList";
 
 const options: Option[] = [
     { value: "chocolate", label: "Chocolate" },
@@ -260,6 +261,7 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
                             inputId="interestedCountries"
                             name="interestedCountries"
                             options={countryOptions}
+                            components={{MenuList: FixedWidthList}}
                             isMulti
                             isClearable
                             closeMenuOnSelect={false}
@@ -320,6 +322,7 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
                             isMulti
                             isClearable
                             closeMenuOnSelect={false}
+                            components={{MenuList: FixedWidthList}}
                             placeholder="Choose departure airports..."
                             noOptionsMessage={() => "No options available"}
                             value={field.state.value}
