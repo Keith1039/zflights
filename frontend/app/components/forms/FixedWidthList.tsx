@@ -1,7 +1,6 @@
 import React from "react";
 import { List, type RowComponentProps } from "react-window";
 import type {GroupBase, MenuListProps} from "react-select";
-import type {Option} from "~/models/Option";
 
 const ITEM_HEIGHT = 36;
 
@@ -11,10 +10,10 @@ const Row = ({ index, style, items }: RowComponentProps<RowProps>) => (
     <div style={style}>{items[index]}</div>
 );
 
-export const FixedWidthList = ({
+export const FixedWidthList = <T,>({
                       children,
                       maxHeight,
-                  }: MenuListProps<Option, true, GroupBase<Option>>) => {
+                  }: MenuListProps<T, true, GroupBase<T>>) => {
     const items = React.Children.toArray(children);
 
     return (

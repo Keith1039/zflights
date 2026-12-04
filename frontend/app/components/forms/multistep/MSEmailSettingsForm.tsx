@@ -1,75 +1,8 @@
 import { useForm } from "@tanstack/react-form";
-import {BatchEmailOpts, options, type CustomOption} from "~/models/Option";
-import Select from "react-select";
+import {BatchEmailOpts, type CustomOption} from "~/models/Option";
 import type { Back, Next } from "@formity/react";
 import type {FormStatus} from "~/models/status";
-
-const selectStyles = {
-    control: (base: any, state: any) => ({
-        ...base,
-        minHeight: "46px",
-        borderRadius: "10px",
-        backgroundColor: "#111827",
-        borderColor: state.isFocused ? "#818cf8" : "#334155",
-        boxShadow: state.isFocused
-            ? "0 0 0 3px rgba(99, 102, 241, 0.15)"
-            : "none",
-        "&:hover": {
-            borderColor: "#818cf8",
-        },
-    }),
-    menu: (base: any) => ({
-        ...base,
-        backgroundColor: "#111827",
-        border: "1px solid #334155",
-        borderRadius: "10px",
-        overflow: "hidden",
-        zIndex: 50,
-    }),
-    menuList: (base: any) => ({
-        ...base,
-        padding: "4px",
-    }),
-    option: (base: any, state: any) => ({
-        ...base,
-        borderRadius: "6px",
-        backgroundColor: state.isSelected
-            ? "#4338ca"
-            : state.isFocused
-                ? "#1e293b"
-                : "transparent",
-        color: state.isSelected ? "#fff" : "#cbd5e1",
-        cursor: "pointer",
-        fontSize: "13px",
-        "&:active": {
-            backgroundColor: "#3730a3",
-        },
-    }),
-    singleValue: (base: any) => ({
-        ...base,
-        color: "#e2e8f0",
-        fontSize: "13px",
-    }),
-    placeholder: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        fontSize: "13px",
-    }),
-    input: (base: any) => ({
-        ...base,
-        color: "#e2e8f0",
-    }),
-    dropdownIndicator: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        "&:hover": {
-            color: "#a5b4fc",
-        },
-    }),
-    indicatorSeparator: () => ({
-        display: "none",
-    }),
-};
+import BatchEmailSingleSelect from "~/components/forms/BatchEmailSingleSelect";
 
 type Values = {
     subscribed: boolean,
@@ -117,7 +50,7 @@ export default function MSEmailSettingsForm({ defaultValues, back, next, status 
 
                             <div>
                                 <label
-                                    htmlFor="subscribed"
+                                    htmlFor={field.name}
                                     className="block text-sm font-semibold text-white"
                                 >
                                     Email Notifications
@@ -131,7 +64,7 @@ export default function MSEmailSettingsForm({ defaultValues, back, next, status 
 
                         {/* Toggle */}
                         <button
-                            id="subscribed"
+                            id={field.name}
                             type="button"
                             role="switch"
                             aria-checked={field.state.value}
@@ -171,7 +104,7 @@ export default function MSEmailSettingsForm({ defaultValues, back, next, status 
                                 >
                                     <div className="mb-3">
                                         <label
-                                            htmlFor="batch_type"
+                                            htmlFor={field.name}
                                             className="block text-sm font-semibold text-white"
                                         >
                                             Email Frequency
@@ -181,26 +114,16 @@ export default function MSEmailSettingsForm({ defaultValues, back, next, status 
                                             flight deal notifications.
                                         </p>
                                     </div>
-
-                                    <Select<CustomOption<BatchEmailOpts>, false>
-                                        inputId="batch_type"
-                                        name="batch_type"
-                                        options={options}
+                                    <BatchEmailSingleSelect
+                                        name={field.name}
                                         value={field.state.value}
-                                        isDisabled={!subscribed}
-                                        isSearchable={false}
-                                        isClearable={false}
-                                        closeMenuOnSelect
-                                        styles={selectStyles}
+                                        disabled={!subscribed}
                                         onChange={(selected) => {
                                             if (selected) {
                                                 field.handleChange(selected);
                                             }
                                         }}
-                                        className="text-sm"
-                                        classNamePrefix="custom-select"
                                     />
-
                                     <p className="mt-2 text-[11px] text-slate-500">
                                         You can change your notification frequency
                                         anytime.

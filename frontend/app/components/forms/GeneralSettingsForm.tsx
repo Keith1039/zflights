@@ -1,115 +1,16 @@
 
 import { useForm } from "@tanstack/react-form";
-import Select from "react-select";
-import type { Option } from "~/models/Option";
 import type {User} from "~/models/user";
 import {convertOptions, convertStrArrToOptions} from "~/utils/utils";
 import api from "~/axios/api"
 import {toast} from "react-toastify";
 import "react-toastify/dist/ReactToastify.css"
-import {airportOptions, getAirlineCodesAsOptions} from "~/utils/airport";
-import {countryOptions} from "~/utils/country";
-import {FixedWidthList} from "~/components/forms/FixedWidthList";
+import {getAirlineCodesAsOptions} from "~/utils/airport";
+import {generalSchema} from "~/components/forms/validation/schemas";
+import FieldError from "~/components/forms/FieldError";
+import AirportsMultiSelect from "~/components/forms/AirportsMultiSelect";
+import CountryMultiSelect from "~/components/forms/CountryMultiSelect";
 
-const options: Option[] = [
-    { value: "chocolate", label: "Chocolate" },
-    { value: "strawberry", label: "Strawberry" },
-    { value: "vanilla", label: "Vanilla" },
-    { value: "battery", label: "Battery" },
-];
-
-const selectStyles = {
-    control: (base: any, state: any) => ({
-        ...base,
-        minHeight: "46px",
-        borderRadius: "10px",
-        backgroundColor: "#111827",
-        borderColor: state.isFocused ? "#818cf8" : "#334155",
-        boxShadow: state.isFocused
-            ? "0 0 0 3px rgba(99, 102, 241, 0.15)"
-            : "none",
-        "&:hover": {
-            borderColor: "#818cf8",
-        },
-    }),
-    valueContainer: (base: any) => ({
-        ...base,
-        padding: "2px 10px",
-    }),
-    multiValue: (base: any) => ({
-        ...base,
-        backgroundColor: "#312e81",
-        borderRadius: "6px",
-    }),
-    multiValueLabel: (base: any) => ({
-        ...base,
-        color: "#c7d2fe",
-        fontWeight: 500,
-        padding: "3px 5px",
-    }),
-    multiValueRemove: (base: any) => ({
-        ...base,
-        color: "#a5b4fc",
-        borderRadius: "0 6px 6px 0",
-        "&:hover": {
-            backgroundColor: "#4338ca",
-            color: "#fff",
-        },
-    }),
-    menu: (base: any) => ({
-        ...base,
-        backgroundColor: "#111827",
-        border: "1px solid #334155",
-        borderRadius: "10px",
-        overflow: "hidden",
-        zIndex: 50,
-    }),
-    menuList: (base: any) => ({
-        ...base,
-        padding: "4px",
-    }),
-    option: (base: any, state: any) => ({
-        ...base,
-        borderRadius: "6px",
-        backgroundColor: state.isSelected
-            ? "#4338ca"
-            : state.isFocused
-                ? "#1e293b"
-                : "transparent",
-        color: state.isSelected ? "#fff" : "#cbd5e1",
-        cursor: "pointer",
-        fontSize: "13px",
-        "&:active": {
-            backgroundColor: "#3730a3",
-        },
-    }),
-    placeholder: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        fontSize: "13px",
-    }),
-    input: (base: any) => ({
-        ...base,
-        color: "#e2e8f0",
-    }),
-    dropdownIndicator: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        "&:hover": {
-            color: "#a5b4fc",
-        },
-    }),
-    clearIndicator: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        "&:hover": {
-            color: "#f87171",
-        },
-    }),
-    indicatorSeparator: () => ({
-        display: "none",
-    }),
-};
 
 export default function GeneralSettingsForm({user, updateUser}: {user: User, updateUser:(user: User) => void}) {
     const { Field, handleSubmit } = useForm({
@@ -118,6 +19,7 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
             interestedCountries: convertStrArrToOptions(user.subscribed_countries),
             departureAirports: getAirlineCodesAsOptions(user.relevant_airports),
         },
+        validators: { onChange: generalSchema},
         onSubmit: async ({ value }) => {
             const params = {
                 threshold: value.threshold,
@@ -179,7 +81,7 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
 
                                 <div>
                                     <label
-                                        htmlFor="threshold"
+                                        htmlFor={field.name}
                                         className="block text-sm font-semibold text-white"
                                     >
                                         Deal Threshold
@@ -197,8 +99,8 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
 
                         <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
                             <input
-                                id="threshold"
-                                name="threshold"
+                                id={field.name}
+                                name={field.name}
                                 type="range"
                                 min={0}
                                 max={100}
@@ -246,7 +148,7 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
 
                             <div>
                                 <label
-                                    htmlFor="interestedCountries"
+                                    htmlFor={field.name}
                                     className="block text-sm font-semibold text-white"
                                 >
                                     Interested Countries
@@ -256,25 +158,14 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
                                 </p>
                             </div>
                         </div>
-
-                        <Select<Option, true>
-                            inputId="interestedCountries"
-                            name="interestedCountries"
-                            options={countryOptions}
-                            components={{MenuList: FixedWidthList}}
-                            isMulti
-                            isClearable
-                            closeMenuOnSelect={false}
-                            placeholder="Choose countries..."
-                            noOptionsMessage={() => "No options available"}
+                        <CountryMultiSelect
+                            name={field.name}
                             value={field.state.value}
                             onChange={(selected) =>
                                 field.handleChange([...selected])
                             }
-                            styles={selectStyles}
-                            className="text-sm"
-                            classNamePrefix="custom-select"
                         />
+                        <FieldError field={field}/>
                     </div>
                 )}
             </Field>
@@ -304,7 +195,7 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
 
                             <div>
                                 <label
-                                    htmlFor="departureAirports"
+                                    htmlFor={field.name}
                                     className="block text-sm font-semibold text-white"
                                 >
                                     Departure Airports
@@ -315,26 +206,16 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
                             </div>
                         </div>
 
-                        <Select<Option, true>
-                            inputId="departureAirports"
-                            name="departureAirports"
-                            options={airportOptions}
-                            isMulti
-                            isClearable
-                            closeMenuOnSelect={false}
-                            components={{MenuList: FixedWidthList}}
-                            placeholder="Choose departure airports..."
-                            noOptionsMessage={() => "No options available"}
+                        <AirportsMultiSelect
+                            name={field.name}
                             value={field.state.value}
                             onChange={(selected) => {
                                 if (selected.length <= 3) {
                                     field.handleChange([...selected]);
                                 }
                             }}
-                            styles={selectStyles}
-                            className="text-sm"
-                            classNamePrefix="custom-select"
                         />
+                        <FieldError field={field}/>
 
                         <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-xs text-slate-400">
                             <svg

@@ -1,11 +1,11 @@
 
 import { useForm } from "@tanstack/react-form";
-import {BatchEmailOpts, options, type CustomOption, optionMap} from "~/models/Option";
-import Select from "react-select";
-import type {EmailConfig, User} from "~/models/user";
+import {BatchEmailOpts, optionMap} from "~/models/Option";
+import type {User} from "~/models/user";
 import api from "~/axios/api"
-import {toast, ToastContainer} from "react-toastify"
+import {toast} from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
+import BatchEmailSingleSelect from "~/components/forms/BatchEmailSingleSelect";
 
 const selectStyles = {
     control: (base: any, state: any) => ({
@@ -135,7 +135,7 @@ export default function EmailSettingsForm({user, updateUser}: {user: User, updat
 
                             <div>
                                 <label
-                                    htmlFor="subscribed"
+                                    htmlFor={field.name}
                                     className="block text-sm font-semibold text-white"
                                 >
                                     Email Notifications
@@ -149,7 +149,7 @@ export default function EmailSettingsForm({user, updateUser}: {user: User, updat
 
                         {/* Toggle */}
                         <button
-                            id="subscribed"
+                            id={field.name}
                             type="button"
                             role="switch"
                             aria-checked={field.state.value}
@@ -189,7 +189,7 @@ export default function EmailSettingsForm({user, updateUser}: {user: User, updat
                                 >
                                     <div className="mb-3">
                                         <label
-                                            htmlFor="batch_type"
+                                            htmlFor={field.name}
                                             className="block text-sm font-semibold text-white"
                                         >
                                             Email Frequency
@@ -199,24 +199,15 @@ export default function EmailSettingsForm({user, updateUser}: {user: User, updat
                                             flight deal notifications.
                                         </p>
                                     </div>
-
-                                    <Select<CustomOption<BatchEmailOpts>, false>
-                                        inputId="batch_type"
-                                        name="batch_type"
-                                        options={options}
+                                    <BatchEmailSingleSelect
+                                        name={field.name}
                                         value={field.state.value}
-                                        isDisabled={!subscribed}
-                                        isSearchable={false}
-                                        isClearable={false}
-                                        closeMenuOnSelect
-                                        styles={selectStyles}
+                                        disabled={!subscribed}
                                         onChange={(selected) => {
                                             if (selected) {
                                                 field.handleChange(selected);
                                             }
                                         }}
-                                        className="text-sm"
-                                        classNamePrefix="custom-select"
                                     />
 
                                     <p className="mt-2 text-[11px] text-slate-500">
