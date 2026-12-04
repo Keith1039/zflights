@@ -1,107 +1,13 @@
 
 import { useForm } from "@tanstack/react-form";
-import Select from "react-select";
 import type {Option} from "~/models/Option";
 import "react-toastify/dist/ReactToastify.css"
-import {airportOptions} from "~/utils/airport";
-import {countryOptions} from "~/utils/country";
 import type {Next} from "@formity/react";
 import type {FormStatus} from "~/models/status";
-import {z} from "zod";
-import {FixedWidthList} from "~/components/forms/FixedWidthList";
-
-const selectStyles = {
-    control: (base: any, state: any) => ({
-        ...base,
-        minHeight: "46px",
-        borderRadius: "10px",
-        backgroundColor: "#111827",
-        borderColor: state.isFocused ? "#818cf8" : "#334155",
-        boxShadow: state.isFocused
-            ? "0 0 0 3px rgba(99, 102, 241, 0.15)"
-            : "none",
-        "&:hover": {
-            borderColor: "#818cf8",
-        },
-    }),
-    valueContainer: (base: any) => ({
-        ...base,
-        padding: "2px 10px",
-    }),
-    multiValue: (base: any) => ({
-        ...base,
-        backgroundColor: "#312e81",
-        borderRadius: "6px",
-    }),
-    multiValueLabel: (base: any) => ({
-        ...base,
-        color: "#c7d2fe",
-        fontWeight: 500,
-        padding: "3px 5px",
-    }),
-    multiValueRemove: (base: any) => ({
-        ...base,
-        color: "#a5b4fc",
-        borderRadius: "0 6px 6px 0",
-        "&:hover": {
-            backgroundColor: "#4338ca",
-            color: "#fff",
-        },
-    }),
-    menu: (base: any) => ({
-        ...base,
-        backgroundColor: "#111827",
-        border: "1px solid #334155",
-        borderRadius: "10px",
-        overflow: "hidden",
-        zIndex: 50,
-    }),
-    menuList: (base: any) => ({
-        ...base,
-        padding: "4px",
-    }),
-    option: (base: any, state: any) => ({
-        ...base,
-        borderRadius: "6px",
-        backgroundColor: state.isSelected
-            ? "#4338ca"
-            : state.isFocused
-                ? "#1e293b"
-                : "transparent",
-        color: state.isSelected ? "#fff" : "#cbd5e1",
-        cursor: "pointer",
-        fontSize: "13px",
-        "&:active": {
-            backgroundColor: "#3730a3",
-        },
-    }),
-    placeholder: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        fontSize: "13px",
-    }),
-    input: (base: any) => ({
-        ...base,
-        color: "#e2e8f0",
-    }),
-    dropdownIndicator: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        "&:hover": {
-            color: "#a5b4fc",
-        },
-    }),
-    clearIndicator: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        "&:hover": {
-            color: "#f87171",
-        },
-    }),
-    indicatorSeparator: () => ({
-        display: "none",
-    }),
-};
+import FieldError from "~/components/forms/FieldError";
+import {generalSchema} from "~/components/forms/validation/schemas";
+import AirportsMultiSelect from "~/components/forms/AirportsMultiSelect";
+import CountryMultiSelect from "~/components/forms/CountryMultiSelect";
 
 type Values = {
     threshold: number,
@@ -114,20 +20,10 @@ interface Props {
     status: FormStatus;
 }
 
-const zOption = z.object({
-    label: z.string(),
-    value: z.string(),
-}) satisfies z.ZodType<Option>
-
-const schema = z.object({
-    threshold: z.number().min(0, "minimum is 0").max(100, "max is 100"),
-    interestedCountries: z.array(zOption).min(1, "please chose at least 1 country"),
-    departureAirports: z.array(zOption).min(1, "please chose at least 1 departure airport"),
-})
 export default function MSGeneralSettingsForm({ defaultValues, next, status }: Props) {
     const { state, Field, handleSubmit } = useForm({
         defaultValues,
-        validators: { onChange: schema},
+        validators: { onChange: generalSchema},
         onSubmit: async ({ value }) => next(value),
     });
 
@@ -164,7 +60,7 @@ export default function MSGeneralSettingsForm({ defaultValues, next, status }: P
 
                                 <div>
                                     <label
-                                        htmlFor="threshold"
+                                        htmlFor={field.name}
                                         className="block text-sm font-semibold text-white"
                                     >
                                         Deal Threshold
@@ -182,8 +78,8 @@ export default function MSGeneralSettingsForm({ defaultValues, next, status }: P
 
                         <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
                             <input
-                                id="threshold"
-                                name="threshold"
+                                id={field.name}
+                                name={field.name}
                                 type="range"
                                 min={0}
                                 max={100}
@@ -231,7 +127,7 @@ export default function MSGeneralSettingsForm({ defaultValues, next, status }: P
 
                             <div>
                                 <label
-                                    htmlFor="interestedCountries"
+                                    htmlFor={field.name}
                                     className="block text-sm font-semibold text-white"
                                 >
                                     Interested Countries
@@ -241,34 +137,14 @@ export default function MSGeneralSettingsForm({ defaultValues, next, status }: P
                                 </p>
                             </div>
                         </div>
-
-                        <Select<Option, true>
-                            inputId="interestedCountries"
-                            name="interestedCountries"
-                            components={{MenuList: FixedWidthList}}
-                            options={countryOptions}
-                            isMulti
-                            isClearable
-                            closeMenuOnSelect={false}
-                            placeholder="Choose countries..."
-                            noOptionsMessage={() => "No options available"}
+                        <CountryMultiSelect
+                            name={field.name}
                             value={field.state.value}
                             onChange={(selected) =>
                                 field.handleChange([...selected])
                             }
-                            styles={selectStyles}
-                            className="text-sm"
-                            classNamePrefix="custom-select"
                         />
-                        {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                            <p role="alert" className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-rose-400">
-                                <svg className="mt-px h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="9" />
-                                    <path d="M12 8v5m0 3.5v.01" strokeLinecap="round" />
-                                </svg>
-                                <span>{field.state.meta.errors.map((err) => err?.message).join(", ")}</span>
-                            </p>
-                        )}
+                        <FieldError field={field}/>
                     </div>
                 )}
             </Field>
@@ -298,7 +174,7 @@ export default function MSGeneralSettingsForm({ defaultValues, next, status }: P
 
                             <div>
                                 <label
-                                    htmlFor="departureAirports"
+                                    htmlFor={field.name}
                                     className="block text-sm font-semibold text-white"
                                 >
                                     Departure Airports
@@ -308,36 +184,16 @@ export default function MSGeneralSettingsForm({ defaultValues, next, status }: P
                                 </p>
                             </div>
                         </div>
-
-                        <Select<Option, true>
-                            inputId="departureAirports"
-                            name="departureAirports"
-                            components={{MenuList: FixedWidthList}}
-                            options={airportOptions}
-                            isMulti
-                            isClearable
-                            closeMenuOnSelect={false}
-                            placeholder="Choose departure airports..."
-                            noOptionsMessage={() => "No options available"}
+                        <AirportsMultiSelect
+                            name={field.name}
                             value={field.state.value}
                             onChange={(selected) => {
                                 if (selected.length <= 3) {
                                     field.handleChange([...selected]);
                                 }
                             }}
-                            styles={selectStyles}
-                            className="text-sm"
-                            classNamePrefix="custom-select"
                         />
-                        {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                            <p role="alert" className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-rose-400">
-                                <svg className="mt-px h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="9" />
-                                    <path d="M12 8v5m0 3.5v.01" strokeLinecap="round" />
-                                </svg>
-                                <span>{field.state.meta.errors.map((err) => err?.message).join(", ")}</span>
-                            </p>
-                        )}
+                        <FieldError field={field}/>
 
                         <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-xs text-slate-400">
                             <svg
