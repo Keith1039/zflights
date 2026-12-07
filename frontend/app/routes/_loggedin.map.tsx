@@ -1,10 +1,12 @@
-import {lazy, Suspense} from "react";
+import {lazy, Suspense, useState} from "react";
 import type {Deal} from "~/models/Deal";
 import type {DealGroup} from "~/models/DealGroup";
 import type {MarkerLocation} from "~/models/MarkerLocation";
 import type {Route} from "../../.react-router/types/app/routes/+types/_loggedin.map"
 import api from "~/axios/api"
-import {useLoaderData} from "react-router";
+import {useLoaderData, useNavigate} from "react-router";
+import Overlay from "~/components/popup/Overlay";
+import {useAuth} from "~/auth/auth";
 
 export async function clientLoader({}: Route.ClientLoaderArgs): Promise<Deal[]> {
     const res = await api.get("/deals")
@@ -49,6 +51,7 @@ const dealsToDealGroups = (deals: Deal[]): [Map<string, Map<string, MarkerLocati
 
 const WorldMap = lazy(() => import("~/components/map/WorldMap"))
 export default function (){
+    const { user } = useAuth()
     const deals = useLoaderData<Deal[]>()
     const [clusterMap, dealMap] = dealsToDealGroups(deals);
 
@@ -60,7 +63,7 @@ export default function (){
         <Suspense fallback={<div className="text-lg">Loading...</div>}>
             <div className="relative grow min-h-0 z-20">
                 <div className="w-full h-full absolute">
-                    <WorldMap clusterMap={clusterMap} dealMap={dealMap} />
+                    <WorldMap user={user} clusterMap={clusterMap} dealMap={dealMap} />
                 </div>
             </div>
         </Suspense>
