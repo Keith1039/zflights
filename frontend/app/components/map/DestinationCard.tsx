@@ -4,7 +4,12 @@ import {Bookmark} from "lucide-react";
 import {useState} from "react";
 import {associateDeal, dissociateDeal} from "~/axios/helpers"
 
-export default function DestinationCard({ deal }: {deal: Deal}) {
+type Props = {
+    deal: Deal,
+    onClick?: () => void,
+}
+
+export default function DestinationCard({ deal, onClick }: Props) {
     const [isBookmarked, setIsBookmarked] = useState<Boolean>(true)
     const hasDiscount = deal.discount_percentage !== 0;
     const realDiscount = 1 - deal.discount_percentage / 100;
@@ -22,6 +27,13 @@ export default function DestinationCard({ deal }: {deal: Deal}) {
             target="_blank"
             rel="noopener noreferrer"
             className="group flex w-[460px] max-w-[calc(100vw-40px)] min-h-[190px] overflow-hidden rounded-xl border border-white/10 bg-[#0D1221] text-white shadow-2xl shadow-black/40 transition-all hover:border-indigo-400/40"
+            onClick={(e) => {
+                // prevent the default redirect
+                if(onClick) {
+                    e.preventDefault()
+                    onClick()
+                }
+            }}
         >
             {/* Image */}
             <div className="relative w-[48%] min-h-[190px] shrink-0 overflow-hidden">

@@ -4,12 +4,16 @@ import {
   Meta,
   Outlet,
   Scripts,
-  ScrollRestoration,
+  ScrollRestoration, useNavigate,
 } from "react-router";
 
 import type { Route } from "./+types/root";
 import "./app.css";
 import {Bounce, ToastContainer} from "react-toastify";
+import {useEffect, useState} from "react";
+import api from "~/axios/api";
+import type {User} from "~/models/user";
+import type {AuthOutletContext} from "~/auth/auth";
 
 export const meta = () => [
   {title: "Zflights"},
@@ -91,7 +95,47 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  const [user, setUser] = useState<User | null>(null);
+  const navigate = useNavigate()
+  const handleLogin = async (email: string, password: string) => {
+    const res = await api.post(
+        "/api/auth",
+        {
+          email: email,
+          password: password,
+        }
+    )
+    setUser(res.data.user);
+  }
+
+  const handleLogout = async () => {
+    const res = await api.post("/api/logout");
+    if (res.status === 200) {
+      setUser(null);
+      console.log("called logout")
+      navigate("/")
+    }
+  }
+
+  const useSession = () => {
+    const [loading, setLoading] = useState<boolean>(true);
+    const [authenticated, setAuthenticated] = useState<boolean>(false);
+    useEffect(() => {
+      async function checkSession(): Promise<void>{
+        try {
+          const res = await api.get("/user", {withCredentials: true})
+          setUser(res.data as User)
+          setAuthenticated(true)
+        } catch (e){
+          setLoading(false);
+        }
+
+      }
+      checkSession();
+    }, [])
+    return [loading, authenticated]
+  }
+  return <Outlet context={{user, useSession, login: handleLogin, logout: handleLogout} as AuthOutletContext}/>;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
