@@ -23,6 +23,7 @@ services:
       interval: 1s
       timeout: 5s
       retries: 30
+
   migrate:
     build:
       context: .
@@ -30,6 +31,7 @@ services:
     depends_on:
       pgtestdb:
         condition: service_healthy
+
   setup-db:
     build:
       context: .
@@ -37,7 +39,9 @@ services:
     depends_on:
        migrate:
          condition: service_completed_successfully
+
   backend:
+    container_name: "zflights-backend"
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -45,6 +49,8 @@ services:
       DB_URL: "postgres://postgres:password@pgtestdb:5432/postgres?sslmode=disable"
     ports:
       - "3129:8080"
+    networks:
+      - monitoring
     depends_on:
       pgtestdb:
         condition: service_healthy
@@ -56,3 +62,22 @@ services:
       dockerfile: Dockerfile
     ports:
       - "5173:3000"
+  #
+  prometheus:
+    image: prom/prometheus
+    volumes:
+#      - prometheus_data:/prometheus
+      - "./backend/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml"
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+
+#volumes:
+#  prometheus_data:
+
+networks:
+  monitoring:
+    driver: bridge
