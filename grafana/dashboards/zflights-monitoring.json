@@ -1,0 +1,49 @@
+{
+  "title": "Zflights Backend Metrics",
+  "uid": "zflights-dashboard",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "6s",
+  "time": { "from":  "now-5min", "to":  "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Total Number of HTTP Requests Over Time",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
+      },
+      "targets": [
+        { "expr":  "sum(increase(http_requests_total[1m]))", "legendFormat":  "Total Requests"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Requests By Path",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
+      },
+      "targets": [
+        { "expr":  "sum by (path) (increase(http_requests_total[1m]))", "legendFormat":  "{{path}}"}
+      ]
+    },
+        {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Requests By Method",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
+      },
+      "targets": [
+        { "expr":  "sum by (method) (increase(http_requests_total[1m]))", "legendFormat":  "{{method}}"}
+      ]
+    }
+  ]
+}

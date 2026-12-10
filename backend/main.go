@@ -25,9 +25,6 @@ func main() {
 
 	router.Use(middleware.MetricsMiddleware())
 
-	// Expose metrics endpoint (separate from application routes)
-	router.GET("/metrics", gin.WrapH(promhttp.Handler()))
-
 	// temp routes
 	router.GET("/user", routes.HandleGetUser)
 

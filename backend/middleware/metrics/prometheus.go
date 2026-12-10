@@ -3,8 +3,7 @@ package middleware
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus"
-	"strconv"
-	"time"
+	"net/http"
 )
 
 var (
@@ -16,31 +15,34 @@ var (
 		[]string{"method", "path", "status"},
 	)
 
-	httpRequestDuration = prometheus.NewHistogramVec(
-		prometheus.HistogramOpts{
-			Name:    "http_request_duration_seconds",
-			Help:    "HTTP request duration in seconds",
-			Buckets: prometheus.DefBuckets,
-		},
-		[]string{"method", "path"},
-	)
+	//httpRequestDuration = prometheus.NewCounterVec(
+	//	prometheus.CounterOpts{
+	//		Name:    "http_request_duration_seconds",
+	//		Help:    "HTTP request duration in seconds",
+	//	},
+	//	[]string{"method", "path"},
+	//)
 )
 
 func init() {
 	prometheus.MustRegister(httpRequestsTotal)
-	prometheus.MustRegister(httpRequestDuration)
+	//prometheus.MustRegister(httpRequestDuration)
 }
 
 func MetricsMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		start := time.Now()
-
+		//start := time.Now()
+		//
+		//c.Next()
+		//
+		//duration := time.Since(start).Seconds()
+		//status := strconv.Itoa(c.Writer.Status())
+		//
+		//httpRequestsTotal.WithLabelValues(c.Request.Method, c.FullPath(), status).Inc()
+		//httpRequestDuration.WithLabelValues(c.Request.Method, c.FullPath()).Observe(duration)
+		path := c.Request.URL.Path
 		c.Next()
-
-		duration := time.Since(start).Seconds()
-		status := strconv.Itoa(c.Writer.Status())
-
-		httpRequestsTotal.WithLabelValues(c.Request.Method, c.FullPath(), status).Inc()
-		httpRequestDuration.WithLabelValues(c.Request.Method, c.FullPath()).Observe(duration)
+		status := c.Writer.Status()
+		httpRequestsTotal.WithLabelValues(c.Request.Method, path, http.StatusText(status)).Inc()
 	}
 }
