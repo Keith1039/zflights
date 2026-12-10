@@ -17,5 +17,4 @@ WORKDIR /root/
 COPY --from=builder /app/server .
 # Expose the application port
 EXPOSE 8080
-
 CMD ["./server"]
