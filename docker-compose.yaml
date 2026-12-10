@@ -76,7 +76,7 @@ services:
     image: prom/prometheus
     volumes:
 #      - prometheus_data:/prometheus
-      - "./backend/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml"
+      - "./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml"
     ports:
       - "9090:9090"
     restart: unless-stopped
