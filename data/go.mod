@@ -2,7 +2,10 @@ module setup
 
 go 1.26.8
 
-require github.com/Keith1039/foptimize v0.6.7
+require (
+	github.com/Keith1039/foptimize v0.7.8
+	github.com/google/uuid v1.6.0
+)
 
 require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
