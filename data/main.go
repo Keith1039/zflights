@@ -6,6 +6,7 @@ import (
 	"github.com/Keith1039/foptimize/bridge"
 	"github.com/Keith1039/foptimize/db"
 	"github.com/Keith1039/foptimize/schema"
+	"github.com/google/uuid"
 	"io"
 	"log"
 	"math/rand/v2"
@@ -25,6 +26,7 @@ func init() {
 		log.Fatal(err)
 	}
 	defaultUser = schema.User{
+		Sub:                 uuid.New(),
 		Email:               "some_email@gmail.com",
 		RelevantAirports:    []string{"YYW", "YOW"},
 		SubscribedCountries: []string{},
@@ -33,6 +35,7 @@ func init() {
 		Threshold:           0,
 	}
 	otherUser = schema.User{
+		Sub:                 uuid.New(),
 		Email:               "some_other_email@gmail.com",
 		RelevantAirports:    []string{"YYW", "YOW"},
 		SubscribedCountries: []string{},

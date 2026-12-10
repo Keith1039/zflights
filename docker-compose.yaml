@@ -1,5 +1,7 @@
 services:
   pgtestdb:
+    networks:
+      - app
     image: postgres:15
     environment:
       POSTGRES_PASSWORD: "password"
@@ -25,6 +27,8 @@ services:
       retries: 30
 
   migrate:
+    networks:
+      - app
     build:
       context: .
       dockerfile: migration.Dockerfile
@@ -33,6 +37,8 @@ services:
         condition: service_healthy
 
   setup-db:
+    networks:
+      - app
     build:
       context: .
       dockerfile: setupdb.Dockerfile
@@ -51,6 +57,7 @@ services:
       - "3129:8080"
     networks:
       - monitoring
+      - app
     depends_on:
       pgtestdb:
         condition: service_healthy
@@ -62,6 +69,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "5173:3000"
+    networks:
+      - app
   #
   prometheus:
     image: prom/prometheus
@@ -80,4 +89,6 @@ services:
 
 networks:
   monitoring:
+    driver: bridge
+  app:
     driver: bridge
