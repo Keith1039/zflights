@@ -41,8 +41,8 @@ func main() {
 		MaxAge:           12 * time.Hour,
 	}))
 
-	router.Use(middleware.MetricsMiddleware())
 	router.Use(otelgin.Middleware("zflights-api"))
+	router.Use(middleware.MetricsMiddleware())
 	router.Use(gin.Recovery())
 
 	// temp routes
