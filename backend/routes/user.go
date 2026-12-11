@@ -44,6 +44,7 @@ func HandleActivateUser(c *gin.Context) {
 		c.JSON(500, gin.H{
 			"err": err.Error(),
 		})
+		return
 	}
 	c.String(200, "user of id %d successfully activated", user.Id)
 }

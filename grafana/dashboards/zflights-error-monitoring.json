@@ -1,0 +1,53 @@
+{
+  "title": "Zflights Backend Error Metrics",
+  "uid": "zflights-error-dashboard",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from":  "now-30min", "to":  "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Error Rate over Time",
+      "gridPos": { "x": 0, "y": 8, "w": 24, "h": 8 },
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 100,
+          "unit": "percent(%)",
+          "custom":  {"lineWidth":  2}}
+      },
+      "targets": [
+        { "expr":  "100 * sum(increase(http_requests_errors[1m]))/sum(increase(http_requests_total[1m]))", "legendFormat":  "Error Rate/m"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Errors by Path",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "min": 0, "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
+      },
+      "targets": [
+        { "expr":  "sum by (path) (increase(http_requests_errors[1m]))", "legendFormat":  "{{path}}"}
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Errors by Status",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "min": 0, "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
+      },
+      "targets": [
+        { "expr":  "sum by (status) (increase(http_requests_errors[1m]))", "legendFormat":  "{{status}}"}
+      ]
+    }
+  ]
+}

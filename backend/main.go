@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	router := gin.Default()
+	router := gin.New()
 
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"http://localhost:5173"},
@@ -24,6 +24,8 @@ func main() {
 	}))
 
 	router.Use(middleware.MetricsMiddleware())
+
+	router.Use(gin.Recovery())
 
 	// temp routes
 	router.GET("/user", routes.HandleGetUser)

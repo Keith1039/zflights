@@ -20,3 +20,4 @@ migrations/
 update_migrations.sh
 start.sh
 backend/runtest.sh
+traffic.py

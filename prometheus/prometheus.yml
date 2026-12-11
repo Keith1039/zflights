@@ -2,11 +2,11 @@ global:
 
   # Scrape targets every five seconds (default: one minute)
   # This enables data to be gathered quickly for this demonstration
-  scrape_interval: 5s
+  scrape_interval: 15s
 
   # Also evaluate alerting rules every five seconds
   # (This will be useful later in this guide)
-  evaluation_interval: 5s
+  evaluation_interval: 15s
 
 scrape_configs:
   - job_name: "zflights-backend"

@@ -3,8 +3,8 @@
   "uid": "zflights-dashboard",
   "schemaVersion": 36,
   "version": 1,
-  "refresh": "6s",
-  "time": { "from":  "now-5min", "to":  "now"},
+  "refresh": "30s",
+  "time": { "from":  "now-30min", "to":  "now"},
   "panels": [
     {
       "id": 1,
@@ -13,7 +13,7 @@
       "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
       "datasource": "Prometheus",
       "fieldConfig": {
-        "defaults": { "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
+        "defaults": { "min": 0, "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
       },
       "targets": [
         { "expr":  "sum(increase(http_requests_total[1m]))", "legendFormat":  "Total Requests"}
@@ -26,20 +26,20 @@
       "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
       "datasource": "Prometheus",
       "fieldConfig": {
-        "defaults": { "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
+        "defaults": { "min": 0, "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
       },
       "targets": [
         { "expr":  "sum by (path) (increase(http_requests_total[1m]))", "legendFormat":  "{{path}}"}
       ]
     },
-        {
+    {
       "id": 3,
       "type": "timeseries",
       "title": "Requests By Method",
       "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
       "datasource": "Prometheus",
       "fieldConfig": {
-        "defaults": { "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
+        "defaults": { "min": 0, "unit": "HTTP requests", "custom":  {"lineWidth":  2}}
       },
       "targets": [
         { "expr":  "sum by (method) (increase(http_requests_total[1m]))", "legendFormat":  "{{method}}"}
