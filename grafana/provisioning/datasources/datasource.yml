@@ -7,3 +7,19 @@ datasources:
     url: http://prometheus:9090
     isDefault: true
     editable: true
+    jsonData:
+      exemplarTraceIdDestinations:
+        - name: trace_id          # label set in the Go middleware
+          datasourceUid: tempo    # jump from metric exemplar to trace
+
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    url: http://tempo:3200
+    jsonData:
+      tracesToMetrics:
+        datasourceUid: prometheus # jump from a trace to related metrics
+      serviceMap:
+        datasourceUid: prometheus # service graph built from metrics
+      nodeGraph:
+        enabled: true

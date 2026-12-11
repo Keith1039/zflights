@@ -53,14 +53,15 @@ services:
       dockerfile: Dockerfile
     environment:
       DB_URL: "postgres://postgres:password@pgtestdb:5432/postgres?sslmode=disable"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://tempo:4317"
     ports:
       - "3129:8080"
     networks:
       - monitoring
       - app
-    depends_on:
-      pgtestdb:
-        condition: service_healthy
+    depends_on: [pgtestdb, tempo]
+
+
   frontend:
     build:
       context: ./frontend
@@ -74,6 +75,10 @@ services:
 
   prometheus:
     image: prom/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-remote-write-receiver"
+      - "--enable-feature=exemplar-storage"
     volumes:
 #      - prometheus_data:/prometheus
       - "./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml"
@@ -94,13 +99,24 @@ services:
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
 #      - grafana_data:/var/lib/grafana
-      - ./grafana/provisioning:/etc/grafana/provisioning
-      - ./grafana/dashboards:/var/lib/grafana/dashboards
+      - "./grafana/provisioning:/etc/grafana/provisioning"
+      - "./grafana/dashboards:/var/lib/grafana/dashboards"
     restart: unless-stopped
-    depends_on:
-      - prometheus
+    depends_on: [prometheus, tempo]
     networks:
       - monitoring
+
+  tempo:
+    image: grafana/tempo:latest
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - "./tempo/tempo.yml:/etc/tempo.yaml"
+    networks:
+      - monitoring
+    ports:
+      - "3200:3200" # tempo
+      - "4317:4317" # otlp grpc
+
 #volumes:
 #  prometheus_data:
 #  grafana_data:

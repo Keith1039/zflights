@@ -22,19 +22,11 @@ var (
 		},
 		[]string{"path", "status"},
 	)
-	//httpRequestDuration = prometheus.NewCounterVec(
-	//	prometheus.CounterOpts{
-	//		Name:    "http_request_duration_seconds",
-	//		Help:    "HTTP request duration in seconds",
-	//	},
-	//	[]string{"method", "path"},
-	//)
 )
 
 func init() {
 	prometheus.MustRegister(httpRequestsTotal)
 	prometheus.MustRegister(httpRequestsErrorCount)
-	//prometheus.MustRegister(httpRequestDuration)
 }
 
 func MetricsMiddleware() gin.HandlerFunc {
@@ -48,12 +40,13 @@ func MetricsMiddleware() gin.HandlerFunc {
 		//
 		//httpRequestsTotal.WithLabelValues(c.Request.Method, c.FullPath(), status).Inc()
 		//httpRequestDuration.WithLabelValues(c.Request.Method, c.FullPath()).Observe(duration)
-		path := c.Request.URL.Path
 		c.Next()
+		path := c.Request.URL.Path
 		status := c.Writer.Status()
 		httpRequestsTotal.WithLabelValues(c.Request.Method, path, http.StatusText(status)).Inc()
 		if status >= 400 && status <= 500 {
 			httpRequestsErrorCount.WithLabelValues(path, http.StatusText(status)).Inc()
 		}
+
 	}
 }
