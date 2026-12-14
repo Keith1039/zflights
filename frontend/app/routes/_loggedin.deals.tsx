@@ -8,7 +8,7 @@ const limit = 10;
 
 export async function clientLoader({}: Route.ClientLoaderArgs): Promise<Deal[]> {
     const res = await api.get("/deals/recommend", {params: {limit: limit, offset: 0}})
-    return res.data as Deal[]
+    return res.data["deals"] as Deal[]
 }
 
 // HydrateFallback is rendered while the client loader is running
@@ -62,7 +62,7 @@ export default function (){
 
     const fetchGeneralMore = async () => {
         const res = await api.get("/deals/recommend", {params: {limit: limit,  offset: currentDeals.length}});
-        const next = res.data as Deal[]
+        const next = res.data["deals"] as Deal[]
         if (next.length == 0) {
             setHasMore(false);
         }
@@ -71,7 +71,7 @@ export default function (){
     }
     const fetchSpecificMore = async (country: string) => {
         const res = await api.get("/deals/recommend", {params: {limit: limit,  offset: currentDeals.length, country: country}});
-        const next = res.data as Deal[]
+        const next = res.data["deals"] as Deal[]
         if (next.length == 0) {
             setHasMore(false);
         }

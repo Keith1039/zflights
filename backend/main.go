@@ -2,7 +2,8 @@ package main
 
 import (
 	context2 "context"
-	"github.com/Keith1039/zflights/middleware/metrics"
+	authMiddleware "github.com/Keith1039/zflights/middleware/auth"
+	metricsMiddleware "github.com/Keith1039/zflights/middleware/metrics"
 	"github.com/Keith1039/zflights/routes"
 	"github.com/Keith1039/zflights/tracing"
 	"github.com/gin-contrib/cors"
@@ -32,6 +33,10 @@ func main() {
 		}
 	}(tp, ctx)
 
+	router.Use(otelgin.Middleware("zflights-api"))
+	router.Use(metricsMiddleware.MetricsMiddleware())
+	router.Use(gin.Recovery())
+
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"http://localhost:5173"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
@@ -41,27 +46,27 @@ func main() {
 		MaxAge:           12 * time.Hour,
 	}))
 
-	router.Use(otelgin.Middleware("zflights-api"))
-	router.Use(middleware.MetricsMiddleware())
-	router.Use(gin.Recovery())
-
 	// temp routes
-	router.GET("/user", routes.HandleGetUser)
+	protected := router.Group("/")
+	protected.Use(authMiddleware.SetIdMiddleware(), metricsMiddleware.RequestMiddleware())
+	{
+		protected.GET("/user", routes.HandleGetUser)
 
-	// deal routes
-	router.GET("/deals", routes.HandleGetDeals)
+		// deal routes
+		protected.GET("/deals", routes.HandleGetDeals)
 
-	router.GET("/deals/recommend", routes.HandleGetRecommendations)
+		protected.GET("/deals/recommend", routes.HandleGetRecommendations)
 
-	router.POST("/deals/add", routes.HandleAssociateDeal)
+		protected.POST("/deals/add", routes.HandleAssociateDeal)
 
-	router.POST("/deals/delete", routes.HandleDissociateDeal)
+		protected.POST("/deals/delete", routes.HandleDissociateDeal)
 
-	// user routes
-	router.POST("/user/activate", routes.HandleActivateUser)
-	router.POST("/settings/general/update", routes.HandleUpdateGeneralConfig)
+		// user routes
+		protected.POST("/user/activate", routes.HandleActivateUser)
+		protected.POST("/settings/general/update", routes.HandleUpdateGeneralConfig)
 
-	router.POST("/settings/email/update", routes.HandleUpdateEmailConfig)
+		protected.POST("/settings/email/update", routes.HandleUpdateEmailConfig)
+	}
 
 	// Metrics server on a separate port
 	go func() {

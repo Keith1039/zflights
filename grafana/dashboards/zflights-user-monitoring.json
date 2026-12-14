@@ -1,0 +1,35 @@
+{
+  "title": "Zflights User Metrics",
+  "uid": "zflights-user-dashboard",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from":  "now-24h", "to":  "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "User Visits Count over Time",
+      "gridPos": { "x": 0, "y": 8, "w": 24, "h": 8 },
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "min": 0, "decimals": 0, "unit": "users/day", "custom":  {"lineWidth":  2}} },
+      "targets": [
+        { "expr":  "increase(http_requests_user_total[24h])", "legendFormat":  "User Visits"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Unique User Count Over time",
+      "gridPos": { "x": 0, "y": 8, "w": 24, "h": 8 },
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "min": 0, "decimals": 0, "unit": "users/day", "custom":  {"lineWidth":  2}}
+      },
+      "targets": [
+        { "expr":  "count(count by (id) (increase(http_requests_user_total[24h])))", "legendFormat":  "Unique Users"}
+      ]
+    }
+  ]
+}

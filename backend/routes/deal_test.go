@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/Keith1039/foptimize/db"
+	authMiddleware "github.com/Keith1039/zflights/middleware/auth"
 	"github.com/Keith1039/zflights/routes"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -17,6 +18,11 @@ import (
 
 var client db.DatabaseClient
 
+type dealResp struct {
+	TraceId string           `json:"trace_id"`
+	Deals   []routes.GeoDeal `json:"deals"`
+}
+
 func init() {
 	gin.SetMode(gin.TestMode)
 	var err error
@@ -28,6 +34,7 @@ func init() {
 
 func setupDealRouter() *gin.Engine {
 	router := gin.Default()
+	router.Use(authMiddleware.SetIdMiddleware())
 	router.GET("/deals", routes.HandleGetDeals)
 
 	router.GET("/deals/recommend", routes.HandleGetRecommendations)
@@ -39,21 +46,21 @@ func setupDealRouter() *gin.Engine {
 }
 
 func Test_GET_deals(t *testing.T) {
-	var deals []routes.GeoDeal
+	var res dealResp
 	r := setupDealRouter()
 	w := httptest.NewRecorder()
 	req, _ := http.NewRequest("GET", "/deals", nil)
 	r.ServeHTTP(w, req)
 	mBytes := w.Body.Bytes()
 	assert.Equal(t, 200, w.Code)
-	err := json.Unmarshal(mBytes, &deals)
+	err := json.Unmarshal(mBytes, &res)
 	if err != nil {
-		t.Fatal("Could not marshal body to GeoDeals struct")
+		t.Fatal("Could not marshal body to expected response struct")
 	}
 }
 
 func Test_GET_deals_recommend(t *testing.T) {
-	var deals []routes.GeoDeal
+	var res dealResp
 	r := setupDealRouter()
 	w := httptest.NewRecorder()
 	req, _ := http.NewRequest("GET", "/deals/recommend", nil)
@@ -109,10 +116,11 @@ func Test_GET_deals_recommend(t *testing.T) {
 	req.URL.RawQuery = q.Encode()
 	r.ServeHTTP(w, req)
 	assert.Equal(t, 200, w.Code)
-	err := json.Unmarshal(w.Body.Bytes(), &deals)
+	err := json.Unmarshal(w.Body.Bytes(), &res)
 	if err != nil {
-		t.Fatal("Could not unmarshal body to GeoDeals struct")
+		t.Fatal("Could not unmarshal body to expected response struct")
 	}
+	deals := res.Deals
 	if len(deals) != 1 {
 		t.Fatalf("Expected length of 1, got %d", len(deals))
 	}
@@ -130,10 +138,11 @@ func Test_GET_deals_recommend(t *testing.T) {
 	req.URL.RawQuery = q.Encode()
 	r.ServeHTTP(w, req)
 	assert.Equal(t, 200, w.Code)
-	err = json.Unmarshal(w.Body.Bytes(), &deals)
+	err = json.Unmarshal(w.Body.Bytes(), &res)
 	if err != nil {
-		t.Fatal("Could not unmarshal body to GeoDeals struct")
+		t.Fatal("Could not unmarshal body to expected response struct")
 	}
+	deals = res.Deals
 	if len(deals) != 1 {
 		t.Fatalf("Expected length of 1, got %d", len(deals))
 	}
