@@ -3,6 +3,8 @@ package routes_test
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/Keith1039/foptimize/schema"
+	authMiddleware "github.com/Keith1039/zflights/middleware/auth"
 	"github.com/Keith1039/zflights/routes"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -11,12 +13,20 @@ import (
 	"testing"
 )
 
+type expectedUserResponse struct {
+	TraceId string      `json:"trace_id"`
+	User    schema.User `json:"user"`
+}
+
 func setupUserRouter() *gin.Engine {
 	router := gin.Default()
+	router.Use(authMiddleware.SetIdMiddleware())
+
 	// user routes
 	router.POST("/settings/general/update", routes.HandleUpdateGeneralConfig)
 
 	router.POST("/settings/email/update", routes.HandleUpdateEmailConfig)
+
 	return router
 }
 

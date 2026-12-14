@@ -90,7 +90,7 @@ services:
 
   grafana:
     image: grafana/grafana:latest
-    container_name: boids-grafana
+    container_name: zflights-grafana
     ports:
       - "4343:3000"
     environment:

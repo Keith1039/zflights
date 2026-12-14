@@ -9,7 +9,7 @@ import {useLoaderData} from "react-router";
 
 export async function clientLoader({}: Route.ClientLoaderArgs): Promise<User> {
     const res = await api.get("/user", {})
-    return res.data as User;
+    return res.data["user"] as User;
 }
 
 // HydrateFallback is rendered while the client loader is running

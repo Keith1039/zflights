@@ -6,10 +6,8 @@ import (
 	"github.com/Keith1039/zflights/geo"
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
+	"go.opentelemetry.io/otel/trace"
 )
-
-// for now
-var id = 1
 
 type GeoDeals struct {
 	Deals []GeoDeal
@@ -35,15 +33,26 @@ func transformDealsToGeoDeals(deals []schema.Deal) []GeoDeal {
 }
 
 func HandleGetDeals(c *gin.Context) {
+	// middleware ensures existence of id
+	id := extractId(c)
 	ctx := c.Request.Context()
-	deals, err := client.GetUserDeals(ctx, id)
+	span := trace.SpanFromContext(ctx)
+	defer span.End()
+	traceId := span.SpanContext().TraceID().String()
+
+	dbCtx, dbSpan := tracer.Start(ctx, "get-deals")
+	deals, err := client.GetUserDeals(dbCtx, id)
 	if err != nil {
-		c.JSON(500, gin.H{
-			"err": err.Error(),
-		})
+		recordErr(dbSpan, err)
+		internalErrRespWithTrace(c, traceId)
 		return
 	}
-	c.JSON(200, transformDealsToGeoDeals(deals))
+	reportSuccessAndClose(dbSpan)
+
+	c.JSON(200, gin.H{
+		"trace_id": traceId,
+		"deals":    transformDealsToGeoDeals(deals),
+	})
 }
 
 type paginatedReq struct {
@@ -53,29 +62,44 @@ type paginatedReq struct {
 }
 
 func HandleGetRecommendations(c *gin.Context) {
-	var deals []schema.Deal
+	// middleware ensures existence of id
+	id := extractId(c)
 	ctx := c.Request.Context()
+	span := trace.SpanFromContext(ctx)
+	defer span.End()
+	traceId := span.SpanContext().TraceID().String()
+	var deals []schema.Deal
+
+	_, bindSpan := tracer.Start(ctx, "bind-request")
 	reqStruct := paginatedReq{}
 	err := c.ShouldBindWith(&reqStruct, binding.Query)
 	if err != nil {
+		recordErr(bindSpan, err)
 		c.JSON(400, gin.H{
-			"err": err.Error(),
+			"trace_id": traceId,
+			"err":      err.Error(),
 		})
 		return
 	}
+	reportSuccessAndClose(bindSpan)
+
+	dbCtx, dbSpan := tracer.Start(ctx, "get-non-user-deals")
 	if reqStruct.Country == "" {
-		deals, err = client.GetNonUserDeals(ctx, id, reqStruct.Limit, reqStruct.Offset)
+		deals, err = client.GetNonUserDeals(dbCtx, id, reqStruct.Limit, reqStruct.Offset)
 	} else {
-		fmt.Println("here for countries!")
-		deals, err = client.GetNonUserDealsForCountry(ctx, id, reqStruct.Limit, reqStruct.Offset, reqStruct.Country)
+		deals, err = client.GetNonUserDealsForCountry(dbCtx, id, reqStruct.Limit, reqStruct.Offset, reqStruct.Country)
 	}
 	if err != nil {
-		c.JSON(500, gin.H{
-			"err": err.Error(),
-		})
+		recordErr(dbSpan, err)
+		internalErrRespWithTrace(c, traceId)
 		return
 	}
-	c.JSON(200, transformDealsToGeoDeals(deals))
+	reportSuccessAndClose(dbSpan)
+
+	c.JSON(200, gin.H{
+		"trace_id": traceId,
+		"deals":    transformDealsToGeoDeals(deals),
+	})
 }
 
 type associateDealStruct struct {
@@ -83,23 +107,39 @@ type associateDealStruct struct {
 }
 
 func HandleAssociateDeal(c *gin.Context) {
+	// middleware ensures existence of id
+	id := extractId(c)
 	ctx := c.Request.Context()
+	span := trace.SpanFromContext(ctx)
+	defer span.End()
+	traceId := span.SpanContext().TraceID().String()
+
+	_, bindSpan := tracer.Start(ctx, "bind-request")
 	reqStruct := associateDealStruct{}
-	err := c.MustBindWith(&reqStruct, binding.JSON)
+	err := c.ShouldBindWith(&reqStruct, binding.JSON)
 	if err != nil {
+		recordErr(bindSpan, err)
 		c.JSON(400, gin.H{
-			"err": err.Error(),
+			"trace_id": traceId,
+			"err":      err.Error(),
 		})
 		return
 	}
-	err = client.MapUserAndDeal(ctx, client.GetConn(), id, reqStruct.DealId)
+	reportSuccessAndClose(bindSpan)
+
+	dbCtx, dbSpan := tracer.Start(ctx, "map-user-and-deal")
+	err = client.MapUserAndDeal(dbCtx, client.GetConn(), id, reqStruct.DealId)
 	if err != nil {
-		c.JSON(500, gin.H{
-			"err": err.Error(),
-		})
+		recordErr(dbSpan, err)
+		internalErrRespWithTrace(c, traceId)
 		return
 	}
-	c.String(200, fmt.Sprintf("deal with id '%d' now associated with user of id '%d'", reqStruct.DealId, id))
+	reportSuccessAndClose(dbSpan)
+
+	c.JSON(200, gin.H{
+		"trace_id": traceId,
+		"msg":      fmt.Sprintf("deal with id '%d' now associated with user of id '%d'", reqStruct.DealId, id),
+	})
 }
 
 type dissociateDealStruct struct {
@@ -107,21 +147,37 @@ type dissociateDealStruct struct {
 }
 
 func HandleDissociateDeal(c *gin.Context) {
+	// middleware ensures existence of id
+	id := extractId(c)
 	ctx := c.Request.Context()
+	span := trace.SpanFromContext(ctx)
+	defer span.End()
+	traceId := span.SpanContext().TraceID().String()
+
+	_, bindSpan := tracer.Start(ctx, "bind-request")
 	reqStruct := dissociateDealStruct{}
-	err := c.MustBindWith(&reqStruct, binding.JSON)
+	err := c.ShouldBindWith(&reqStruct, binding.JSON)
 	if err != nil {
+		recordErr(bindSpan, err)
 		c.JSON(400, gin.H{
-			"err": err.Error(),
+			"trace_id": traceId,
+			"err":      err.Error(),
 		})
 		return
 	}
-	err = client.RemoveDealAssociation(ctx, id, reqStruct.DealId)
+	reportSuccessAndClose(bindSpan)
+
+	dbCtx, dbSpan := tracer.Start(ctx, "remove-deal-association")
+	err = client.RemoveDealAssociation(dbCtx, id, reqStruct.DealId)
 	if err != nil {
-		c.JSON(500, gin.H{
-			"err": err.Error(),
-		})
+		recordErr(dbSpan, err)
+		internalErrRespWithTrace(c, traceId)
 		return
 	}
-	c.String(200, fmt.Sprintf("deal with id '%d' no longer associated with user of id '%d'", reqStruct.DealId, id))
+	reportSuccessAndClose(dbSpan)
+
+	c.JSON(200, gin.H{
+		"trace_id": traceId,
+		"msg":      fmt.Sprintf("deal with id '%d' no longer associated with user of id '%d'", reqStruct.DealId, id),
+	})
 }

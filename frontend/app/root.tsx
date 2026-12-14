@@ -124,7 +124,7 @@ export default function App() {
       async function checkSession(): Promise<void>{
         try {
           const res = await api.get("/user", {withCredentials: true})
-          setUser(res.data as User)
+          setUser(res.data["user"] as User)
           setAuthenticated(true)
         } catch (e){
           setLoading(false);

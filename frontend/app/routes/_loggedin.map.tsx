@@ -10,7 +10,7 @@ import {useAuth} from "~/auth/auth";
 
 export async function clientLoader({}: Route.ClientLoaderArgs): Promise<Deal[]> {
     const res = await api.get("/deals")
-    return res.data as Deal[]
+    return res.data["deals"] as Deal[]
 }
 
 // HydrateFallback is rendered while the client loader is running
