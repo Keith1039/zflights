@@ -70,7 +70,8 @@ export default function (){
         setCurrentDeals((prev) => [...prev, ...next]);
     }
     const fetchSpecificMore = async (country: string) => {
-        const res = await api.get("/deals/recommend", {params: {limit: limit,  offset: currentDeals.length, country: country}});
+        const filtered = currentDeals.filter(deal => deal.country === country)
+        const res = await api.get("/deals/recommend", {params: {limit: limit,  offset: filtered.length, country: country}});
         const next = res.data["deals"] as Deal[]
         if (next.length == 0) {
             setHasMore(false);

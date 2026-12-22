@@ -6,6 +6,7 @@ import type {Deal} from "~/models/Deal";
 import DealList from "~/components/map/DealList";
 import CustomMarker from "~/components/map/CustomMarker";
 import "./leaflet"
+import {useEffect} from "react";
 
 type DealMapData = {
     allDeals: Deal[];
@@ -26,7 +27,7 @@ const maxBounds = L.latLngBounds(
 
 export default function WorldMap({allDeals, setCountry, doneLoading, open, setOpen, fetchMore, hasMore, currentDeals, resetCountry}: DealMapData){
     const allCountries: Map<string, Boolean> = new Map();
-    doneLoading()
+    useEffect(() => doneLoading(), []);
     allDeals.forEach(deal => {
         if (!allCountries.get(deal.country)){
             allCountries.set(deal.country, true)

@@ -32,22 +32,25 @@ export default function DealList({open, setOpen, resetCountry, allDeals, fetchMo
 
     return (
         <>
-            {open && <div className="absolute pl-2 left-7/10 w-3/10 h-full z-10000000 overflow-y-auto bg-white rounded-md border-2 border-solid">
+            {open && <div id="deal-scroll" className="absolute pl-2 left-7/10 w-3/10 h-full z-10000000 overflow-y-auto bg-white rounded-md border-2 border-solid">
                 <X
                     color="black"
                     className="cursor-pointer hover:opacity-50"
                     onClick={() => handleClose()}/>
                 <InfiniteScroll
-                    dataLength={allDeals.length}
+                    scrollableTarget="deal-scroll"
+                    dataLength={currentDeals.length}
                     next={fetchMore}
                     hasMore={hasMore}
                     loader={<p>Loading...</p>}
                     endMessage={<p style={{ textAlign: 'center' }}>All items loaded.</p>}
                 >
                     {currentDeals.map(deal => (
-                        <ListDestinationCard
-                            deal={deal}
-                        />
+                        <div key={deal.id} data-testid="deal-item">
+                            <ListDestinationCard
+                                deal={deal}
+                            />
+                        </div>
                     ))}
                 </InfiniteScroll>
             </div>}
