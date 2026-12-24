@@ -45,6 +45,7 @@ export default function AirportWarning({userAirports, deal, close}: Props) {
             role="alertdialog"
             aria-labelledby="warning-card-header"
             className={`w-full max-w-md overflow-hidden rounded-xl border border-amber-300 bg-white shadow-lg`}
+            data-testid="airport-warning"
         >
             {/* Header */}
             <div className="flex items-start gap-3 border-b border-amber-200 bg-amber-50 px-5 py-4">

@@ -24,7 +24,7 @@ type MarkerData = {
 
 const maxBounds = L.latLngBounds(
     L.latLng(-80, -180),
-    L.latLng(80, 180)
+    L.latLng(85, 180)
 );
 
 export default function WorldMap({user, clusterMap, dealMap}: MarkerData){

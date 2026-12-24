@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import type { Deal } from "../models/Deal";
+import type { Deal } from "~/models/Deal";
 
 // ASSUMPTIONS: adjust these to match your app
 const PAGE_URL = "/deals"; // relative to `use.baseURL` in playwright.config.ts

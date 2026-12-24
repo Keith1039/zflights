@@ -57,6 +57,7 @@ export default function DestinationCard({ deal, onClick }: Props) {
                     className="absolute cursor-pointer right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-110 hover:bg-white hover:text-indigo-600"
                     onClick={(e) => {
                         e.preventDefault();
+                        e.stopPropagation()
                         if (isBookmarked) {
                             dissociateDeal(deal.id, () => setIsBookmarked(false))
                         } else {
