@@ -1,4 +1,3 @@
-
 import { useForm } from "@tanstack/react-form";
 import type {User} from "~/models/user";
 import {convertOptions, convertStrArrToOptions} from "~/utils/utils";
@@ -26,24 +25,20 @@ export default function GeneralSettingsForm({user, updateUser}: {user: User, upd
                 subscribed_countries: convertOptions(value.interestedCountries),
                 relevant_airports: convertOptions(value.departureAirports)
             }
-            const res = await toast.promise(
-                api.post("/settings/general/update", params),
-                {
+            try {
+                await toast.promise(api.post("/settings/general/update", params), {
                     pending: "beginning update...",
                     success: "settings successfully updated!",
                     error: "update failed. Please try again later.",
-                }
-            )
-            if (res.status === 200) {
-                const updatedUser: User = {
+                });
+                updateUser({
                     ...user,
-                }
-                updatedUser.threshold = value.threshold;
-                updatedUser.subscribed_countries = convertOptions(value.interestedCountries)
-                updatedUser.relevant_airports = convertOptions(value.departureAirports)
-                updateUser(updatedUser)
-            } else {
-                // toast or something
+                    threshold: params.threshold,
+                    subscribed_countries: params.subscribed_countries,
+                    relevant_airports: params.relevant_airports,
+                });
+            } catch {
+                // the error toast is already shown
             }
         },
     });

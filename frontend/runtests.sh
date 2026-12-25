@@ -6,3 +6,4 @@ docker compose up --build -d
 
 playwright test
 
+#npx playwright test _loggedin.settings --workers=1 --reporter=list
