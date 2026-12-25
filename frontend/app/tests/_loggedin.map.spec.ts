@@ -18,18 +18,39 @@ const makeDeal = (id: number, name: string, country: string, latlng: number[]): 
 // The mocked logged-in user must have relevant_airports: ["YOW"]
 const OTHER_AIRPORT = "YYZ";
 
+// Mocks dissociateDeal's request and records what was sent
+async function mockDelete(page: Page, onDelete: (dealId: number) => void = () => {}) {
+    const deleted: number[] = [];
+    await page.route(/\/deals\/delete$/, (route) => {
+        const request = route.request();
+        if (request.method() !== "POST") return route.fallback();
+        const { deal_id } = request.postDataJSON();
+        deleted.push(deal_id);
+        onDelete(deal_id);
+        return route.fulfill({
+            json: {},
+            headers: {
+                "access-control-allow-origin": new URL(page.url()).origin,
+                "access-control-allow-credentials": "true",
+            },
+        });
+    });
+    return deleted;
+}
+
 async function openPopup(page: Page, deals: Deal[]) {
     await mockApi(page, deals);
-    await page.goto("/map");
-    await page.locator(".leaflet-marker-icon").click();
+    await page.goto("/map", { waitUntil: "commit" });
+    await page.locator(".leaflet-marker-icon").click({ timeout: 20_000 });
     return page.locator(".leaflet-popup-content");
 }
 
 // Add data-testid="airport-warning" to the root element of AirportWarning
 const warning = (page: Page) => page.getByTestId("airport-warning");
 
-const vancouver = makeDeal(1, "Vancouver", "Canada", [49.28, -123.12]);
-const fromElsewhere = { ...vancouver, departure_airport_code: OTHER_AIRPORT };
+// Far enough south that the popup opens below the header
+const saoPaulo = makeDeal(1, "Sao Paulo", "Brazil", [-23.55, -46.63]);
+const fromElsewhere = { ...saoPaulo, departure_airport_code: OTHER_AIRPORT };
 
 // Two deals share a city, to exercise the grouping
 const DEALS = [
@@ -95,7 +116,7 @@ test.describe("map page", () => {
     });
 
     test("groups deals from the same city into one popup", async ({ page }) => {
-        const popup = await openPopup(page, [vancouver, { ...vancouver, id: 2, price: 650 }]);
+        const popup = await openPopup(page, [saoPaulo, { ...saoPaulo, id: 2, price: 650 }]);
 
         await expect(popup.getByRole("link")).toHaveCount(2);
     });
@@ -115,11 +136,11 @@ test.describe("map page", () => {
 
     test("opens the flight link for a deal from the user's airport", async ({ page, context }) => {
         await context.route("https://example.com/**", (route) => route.fulfill({ body: "flight" }));
-        const popup = await openPopup(page, [vancouver]);
+        const popup = await openPopup(page, [saoPaulo]);
 
         const newTab = page.waitForEvent("popup");
         await popup.getByText("View deal").click();
-        await expect(await newTab).toHaveURL(vancouver.flight_link);
+        await expect(await newTab).toHaveURL(saoPaulo.flight_link);
         await expect(warning(page)).toHaveCount(0);
     });
 
@@ -132,54 +153,39 @@ test.describe("map page", () => {
     });
 
     test("bookmark button removes the bookmark without opening the warning", async ({ page }) => {
-        // Accept whatever write request your bookmark helper sends
-        await page.route("**/*", (route) => {
-            const request = route.request();
-            if (request.method() === "GET") return route.fallback();
-            return route.fulfill({
-                json: {},
-                headers: {
-                    "access-control-allow-origin": new URL(page.url()).origin,
-                    "access-control-allow-credentials": "true",
-                },
-            });
-        });
+        const deleted = await mockDelete(page);
         const popup = await openPopup(page, [fromElsewhere]);
         const button = popup.getByRole("button", { name: "Bookmark destination" });
 
         await button.click();
 
         await expect(button.locator("svg")).toHaveAttribute("fill", "none");
-        // Fails on the current code: the click also reaches the card's link
+        expect(deleted).toEqual([fromElsewhere.id]);
+        // Fails unless the button stops the click from reaching the card's link
         await expect(warning(page)).toHaveCount(0);
     });
 
     test("removes an unbookmarked deal after a refresh", async ({ page }) => {
-        const saved = [vancouver, { ...vancouver, id: 2, price: 650 }];
-        await page.route("**/*", (route) => {
-            if (route.request().method() === "GET") return route.fallback();
-            saved.shift(); // the server forgets the first deal
-            return route.fulfill({
-                json: {},
-                headers: {
-                    "access-control-allow-origin": new URL(page.url()).origin,
-                    "access-control-allow-credentials": "true",
-                },
-            });
+        const saved = [saoPaulo, { ...saoPaulo, id: 2, price: 650 }];
+        const deleted = await mockDelete(page, (id) => {
+            const index = saved.findIndex((d) => d.id === id);
+            if (index !== -1) saved.splice(index, 1);
         });
         const popup = await openPopup(page, saved);
         await expect(popup.getByRole("link")).toHaveCount(2);
 
-        const button = popup.getByRole("button", { name: "Bookmark destination" }).first();
+        // Unbookmark the second deal, to check the right ID is sent
+        const button = popup.getByRole("button", { name: "Bookmark destination" }).nth(1);
         await button.click();
 
         // The card stays until a refresh. The empty icon shows the request finished.
         await expect(button.locator("svg")).toHaveAttribute("fill", "none");
         await expect(popup.getByRole("link")).toHaveCount(2);
+        expect(deleted).toEqual([2]);
 
         await page.reload();
         await page.locator(".leaflet-marker-icon").click();
         await expect(popup.getByRole("link")).toHaveCount(1);
-        await expect(popup.getByText("$650", { exact: true })).toBeVisible();
+        await expect(popup.getByText("$500", { exact: true })).toBeVisible();
     });
 });

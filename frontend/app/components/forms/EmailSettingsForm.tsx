@@ -7,73 +7,6 @@ import {toast} from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
 import BatchEmailSingleSelect from "~/components/forms/BatchEmailSingleSelect";
 
-const selectStyles = {
-    control: (base: any, state: any) => ({
-        ...base,
-        minHeight: "46px",
-        borderRadius: "10px",
-        backgroundColor: "#111827",
-        borderColor: state.isFocused ? "#818cf8" : "#334155",
-        boxShadow: state.isFocused
-            ? "0 0 0 3px rgba(99, 102, 241, 0.15)"
-            : "none",
-        "&:hover": {
-            borderColor: "#818cf8",
-        },
-    }),
-    menu: (base: any) => ({
-        ...base,
-        backgroundColor: "#111827",
-        border: "1px solid #334155",
-        borderRadius: "10px",
-        overflow: "hidden",
-        zIndex: 50,
-    }),
-    menuList: (base: any) => ({
-        ...base,
-        padding: "4px",
-    }),
-    option: (base: any, state: any) => ({
-        ...base,
-        borderRadius: "6px",
-        backgroundColor: state.isSelected
-            ? "#4338ca"
-            : state.isFocused
-                ? "#1e293b"
-                : "transparent",
-        color: state.isSelected ? "#fff" : "#cbd5e1",
-        cursor: "pointer",
-        fontSize: "13px",
-        "&:active": {
-            backgroundColor: "#3730a3",
-        },
-    }),
-    singleValue: (base: any) => ({
-        ...base,
-        color: "#e2e8f0",
-        fontSize: "13px",
-    }),
-    placeholder: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        fontSize: "13px",
-    }),
-    input: (base: any) => ({
-        ...base,
-        color: "#e2e8f0",
-    }),
-    dropdownIndicator: (base: any) => ({
-        ...base,
-        color: "#64748b",
-        "&:hover": {
-            color: "#a5b4fc",
-        },
-    }),
-    indicatorSeparator: () => ({
-        display: "none",
-    }),
-};
-
 export default function EmailSettingsForm({user, updateUser}: {user: User, updateUser:(user: User) => void}) {
     const { Field, Subscribe, handleSubmit } = useForm({
         defaultValues: {
@@ -85,23 +18,25 @@ export default function EmailSettingsForm({user, updateUser}: {user: User, updat
                 subscribed: value.subscribed,
                 batch_type: value.batch_type!!.value.toString()
             }
-            const res = await toast.promise(
-                api.post("/settings/email/update", params),
-                {
-                    pending: "beginning update...",
-                    success: "settings successfully updated!",
-                    error: "update failed. Please try again later.",
-                }
-            )
-            if (res.status === 200) {
+            try {
+                await toast.promise(
+                    api.post("/settings/email/update", params),
+                    {
+                        pending: "beginning update...",
+                        success: "settings successfully updated!",
+                        error: "update failed. Please try again later.",
+                    }
+                )
                 const updatedUser = {
                     ...user,
                 } as User
                 updatedUser.email_config.subscribed = value.subscribed
-                updatedUser.email_config.batch_type = value.batch_type!!.toString()
+                updatedUser.email_config.batch_type = Object.keys(BatchEmailOpts).find(
+                    (k) => optionMap.get(BatchEmailOpts[k as keyof typeof BatchEmailOpts])?.value === value.batch_type!.value
+                )!
                 updateUser(updatedUser)
-            } else {
-                // notification that update failed, a toast or something
+            } catch (error) {
+
             }
         },
     });
